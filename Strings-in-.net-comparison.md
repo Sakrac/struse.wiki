@@ -2,7 +2,7 @@
 
 This is the beginning of a cheat sheet comparison of .net String Class and struse.
 
-|String|strref|strown/strovl|
+|.net String|strref|strown/strovl|
 |------|------|-------------|
 |Clone()|operator=|Copy()|
 |Compare()|same_str(), same_str_case()|same_str(), same_str_case()|
