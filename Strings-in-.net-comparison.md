@@ -2,6 +2,12 @@
 
 This is the beginning of a cheat sheet comparison of .net String Class and struse.
 
+.net Strings are flexible and easy to use and serve as a good basis for explaining similarities with struse. Struse separates const strings (strref) from build strings (strown or strovl) where the purpose of strref is to read in text and the purpose of strown and strovl is to create text.
+
+strown (string owner) contains the string memory and is really more like .net StringBuilder, strovl (string overlay) has a pointer to a separate block of memory and the size of the available memory.
+
+Here is a small table of features in .net Strings and how those correspond to strref and strown/strovl:
+
 |.net String|strref|strown/strovl|
 |------|------|-------------|
 |Clone()|operator=|Copy()|
