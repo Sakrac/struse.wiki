@@ -7,7 +7,7 @@ Every assembler seems to add or change its own quirks to the 6502 syntax. This i
 To keep up with this trend Asm6502 is adding the following features to the mix:
 
 1. Full expression evaluation everywhere with operations like +, -, \*, /, <<, >>, &, | and ^ in addition to parenthesis. (\* conflicts with 'current address' but the evaluator tries to resolve what the intention was).
-2. C style scoping within '{' and '}' and '!' to indicate start of scope and '#' end of scope. This means you can write lda #0; ldx #8; {; sta Label,x; dex; bpl !; }; (where ; represents line breaks) to construct a loop without adding a label.
+2. C style scoping within '{' and '}' and '!' to indicate start pc of scope and '%' end pc of scope. This means you can write lda #0; ldx #8; {; sta Label,x; dex; bpl !; }; (where ; represents line breaks) to construct a loop without adding a label.
 3. Reassignment of labels. This means there is no error if you declare the same label twice, but on the other hand you can do things like label = label + 2.
 4. Local variables can be defined in a number of ways, such as leading period (.label) or leading at-sign (@label) or terminating dollar sign (label$).
 5. Directives support both with and without leading period.
@@ -27,7 +27,7 @@ Using scoping to avoid local labels
       {
         lda (zpTextPtr),y
         cmp #$20
-        beq #             ; found, exit
+        beq %             ; found, exit
         iny
         bne !             ; not found, keep searching
       }
