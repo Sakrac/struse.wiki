@@ -105,7 +105,11 @@ See the 'Macro' section below
 
 **EVAL**
 
-eval Current PC: *
+Example:
+```
+    eval Current PC: *
+```
+Might yield 'Eval (15): "Current PC" : "*" = $2010'
 
 When eval is encountered on a line print out "EVAL (\<line#\>) \<message\>: \<expression\> = \<evaluated expression\>" to stdout. This can be useful to see the size of things or debugging expressions.
 
@@ -114,7 +118,7 @@ When eval is encountered on a line print out "EVAL (\<line#\>) \<message\>: \<ex
 Adds the comma separated values on the current line to the assembled output, for example
 
 ```
-RandomByteCount:
+RandomBytes:
 	bytes NumRandomBytes
 	{
 	    bytes 13,1,7,19,32
@@ -122,14 +126,89 @@ RandomByteCount:
 	}
 ```
 
+byte is also recognized
+
+**WORDS**
+
+Adds comma separated 16 bit values similar to how **BYTES** work
+
+**TEXT**
+
+Copies the string in quotes on the same line. The plan is to do a petscii conversion step.
+
+Example:
+
+```
+    text "THIS MIGHT WORK"
+```
+
+**INCLUDE**
+
+Include another source file. This should also work with .sym files to import labels from another build. The plan is for Asm6502 to export .sym files as well.
+
+Example:
+
+```
+    include "wizfx.s"
+```
+
+
+**INCBIN**
+
+Include binary data from a file, this inserts the binary data at the current address.
+
+Example:
+
+```
+    incbin "wizfx.gfx"
+```
+
+## Expression syntax
+
+Expressions contain values, such as labels or raw numbers and operators including +, -, \*, /, & (and), | (or), ^ (eor), << (shift left), >> (shift right) similar to how expressions work in C. Parenthesis are supported for managing order of operations where C style precedence needs to be overrided. In addition there are some special characters supported:
+
+* \*: Current address (PC). This conflicts with the use of \* as multiply so multiply will be interpreted only after a value or right parenthesis
+* <: If less than is the first character in an expression this evaluates to the low byte (and $ff)
+* >: If greater than is the first character in an expression this evaluates to the high byte (>>8)
+
+
+## Macros
+
+A macro can be defined by the using the directive macro and includes the line within the following scope:
+
+Example:
+```
+    macro ShiftLeftA(Source) {
+        rol Source
+        rol A
+    }
+```
+
+The macro will be instantiated anytime the macro name is encountered:
+```
+	lda #0
+	ShiftLeftA($a0)
+```
+
+The parameter field is optional for both the macro declaration and instantiation, if there is a parameter in the declaration but not in the instantiation the parameter will be removed from the macro. If there are no parameters in the declaration the parenthesis can be omitted and will be slightly more efficient to assemble, as in:
+
+```
+    .macro GetBit {
+        asl
+        bne %
+        jsr GetByte
+    }
+```
+    
+
 ##Examples
 
 Using scoping to avoid local labels
 
 ```
-    // set zpTextPtr to a memory location with text
-    // return: y is the offset to the first space.
-    //  (y==0 means either first is space or not found.)
+    ; set zpTextPtr to a memory location with text
+    ; return: y is the offset to the first space.
+    ;  (y==0 means either first is space or not found.)
     FindFirstSpace
       ldy #0
       {
@@ -141,3 +220,10 @@ Using scoping to avoid local labels
       }
       rts
 ```
+
+### Development Status
+
+Currently the assembler is in the first public revision and while features are tested individually it is fairly certain that untested combinations of features will indicate flaws and certain features are not in a complete state (such as the TEXT directive not bothering to convert ascii to petscii for example).
+
+Revisions:
+* 2015-09-28 First commit
