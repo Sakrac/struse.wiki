@@ -12,9 +12,117 @@ To keep up with this trend Asm6502 is adding the following features to the mix:
 4. Local variables can be defined in a number of ways, such as leading period (.label) or leading at-sign (@label) or terminating dollar sign (label$).
 5. Directives support both with and without leading period.
 6. Labels don't need to end with colon, but they can.
-7. No indentation required for instructions, meaning that labels can't be mnemonics or directives.
+7. No indentation required for instructions, meaning that labels can't be mnemonics, macros or directives.
+8. As far as achievable, support the syntax of other 6502 assemblers.
 
-#Examples
+In summary, if you are familiar with any 6502 assembler syntax you should feel at home with Asm6502. If you're familiar with C programming expressions you should be familiar with '{', '}' scoping and complex expressions.
+
+### References
+
+* [6502 opcodes](http://www.6502.org/tutorials/6502opcodes.html)
+* [6502 opcode grid](http://www.llx.com/~nparker/a2/opcodes.html)
+
+## Features
+
+* **Code**
+* **Comments**
+* **Labels**
+* **Directives**
+* **Macros**
+* **Expressions**
+
+### Code
+
+Code is any valid opcode and addressing mode. At the moment only one opcode per line is assembled.
+
+### Comments
+
+Comments are currently line based and both ';' and '//' are accepted as delimiters.
+
+### Expressions
+
+Anywhere a number can be entered it can also be interpreted as a full expression, for example:
+
+```
+Get123:
+    bytes Get1-*, Get2-*, Get3-*
+Get1:
+	lda #1
+	rts
+Get2:
+	lda #2
+	rts
+Get3:
+	lda #3
+	rts
+```
+
+Would yield 3 bytes where the address of a label can be calculated by taking the address of the byte plus the value of the byte.
+
+### Labels
+
+Labels come in two flavors: **Addresses** (PC based) or **Values** (Evaluated from an expression).  An address label is simply placed somewhere in code and a value label is follwed by '**=**' and an expression. All labels are rewritable so it is fine to do things like NumInstance = NumInstance+1. Value assignments can be prefixed with '.const' or '.label' but is not required to be prefixed by anything.
+
+*Local labels* exist inbetween *global labels* and gets discarded whenever a new global label is added. The syntax for local labels are one of: prefix with period, at-sign, exclamation mark or suffix with $, as in: **.local** or **!local** or **@local** or **local$**. Both value labels and address labels can be local labels.
+
+### Directives
+
+Directives are assembler commands that control the code generation but that does not generate code by itself. Some assemblers prefix directives with a period (.org instead of org) so a leading period is accepted but not required for directives.
+
+* **ORG** (same as **PC**): Set the current compiling address.
+* **LOAD** Set the load address for binary formats that support it.
+* **ALIGN** Align the address to a multiple by filling with 0s
+* **MACRO** Declare a macro
+* **EVAL** Log an expression during assembly.
+* **BYTES** Insert comma separated bytes at this address (same as **BYTE**)
+* **WORDS** Insert comma separated 16 bit values at this address (same as **WORD**)
+* **TEXT** Insert text at this address
+* **INCLUDE** Include another source file and assemble at this address
+* **INCBIN** Include a binary file at this address
+
+**ORG**
+
+org = $2000
+(or pc = $2000)
+
+Sets the current assembler address to this address
+
+**LOAD**
+
+load = $2000
+
+For c64 .prg files this prefixes the binary file with this address.
+
+**ALIGN**
+
+Align $100
+
+Add bytes of 0 up to the next address divisible by the alignment
+
+**MACRO**
+
+See the 'Macro' section below
+
+**EVAL**
+
+eval Current PC: *
+
+When eval is encountered on a line print out "EVAL (\<line#\>) \<message\>: \<expression\> = \<evaluated expression\>" to stdout. This can be useful to see the size of things or debugging expressions.
+
+**BYTES**
+
+Adds the comma separated values on the current line to the assembled output, for example
+
+```
+RandomByteCount:
+	bytes NumRandomBytes
+	{
+	    bytes 13,1,7,19,32
+		NumRandomBytes = RandomBytes - !
+	}
+```
+
+##Examples
 
 Using scoping to avoid local labels
 
